@@ -97,7 +97,7 @@ async function requestOnce(recentTopics) {
 
   const message = await anthropic.messages.create({
     model: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
-    max_tokens: 1500,
+    max_tokens: 4000,
     system: SYSTEM_PROMPT,
     messages: [
       {
@@ -107,7 +107,13 @@ async function requestOnce(recentTopics) {
     ],
   });
 
-  let text = message.content[0].text.trim();
+  const textBlock = message.content.find((b) => b.type === 'text' && b.text);
+  if (!textBlock) {
+    throw new Error(
+      `No text in Claude response (stop_reason=${message.stop_reason}, blocks=${message.content.map((b) => b.type).join(',')})`
+    );
+  }
+  let text = textBlock.text.trim();
   const fenceMatch = text.match(/```(?:json)?\s*([\s\S]*?)\s*```/);
   if (fenceMatch) text = fenceMatch[1];
   return JSON.parse(text);
