@@ -96,7 +96,7 @@ async function requestOnce(recentTopics) {
       : '';
 
   const message = await anthropic.messages.create({
-    model: 'claude-sonnet-4-5',
+    model: process.env.CLAUDE_MODEL || 'claude-sonnet-5-5',
     max_tokens: 1500,
     system: SYSTEM_PROMPT,
     messages: [
